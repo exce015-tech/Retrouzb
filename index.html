@@ -232,8 +232,8 @@ aside{order:-1;border-left:0;border-right:1px solid var(--ln)}
 <script>
 /* ====== SOZLAMA: Supabase maʼlumotlarini shu yerga qoʻying (README.md ga qarang) ======
    Project URL va "anon public" (yoki "publishable") kalit ochiq boʻlishi mumkin. "service_role" kalitini HECH QACHON qoʻymang. */
-var SB_URL="PASTE_SUPABASE_URL_HERE";
-var SB_KEY="PASTE_SUPABASE_ANON_KEY_HERE";
+var SB_URL="https://xxxx.supabase.co";
+var SB_KEY="sb_publishable_qbKczV93D-Gv6MDqKBiA5Q_bXgbS_73";
 var EMAIL_DOMAIN="gmail.com"; /* foydalanuvchi nomidan yashirin email yasash uchun; Supabase haqiqiy domen talab qiladi. Xat yuborilmaydi. */
 var SB_OK=!!(window.supabase&&/^https:\/\//.test(SB_URL)&&SB_URL.indexOf("PASTE")<0&&SB_KEY.indexOf("PASTE")<0);
 var sb=SB_OK?window.supabase.createClient(SB_URL,SB_KEY):null;
