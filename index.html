@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title data-i="doctitle">Oʻzbekiston retro suratlari</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#eef1f4;--sf:#fff;--tx:#14233a;--mu:#5b6b80;--ln:#d0d8df;--ac:#17375e;--tq:#12a0a0;--sa:#d9971a}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1724;--sf:#16233a;--tx:#e8eef6;--mu:#97a8bf;--ln:#2a3b57;--ac:#7fb2ee;--tq:#3cc4c4;--sa:#e8b14a;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:0 16px;height:52px;background:var(--ac);color:#fff;flex:none}
+@media(prefers-color-scheme:dark){header{background:#10213a}}
+header h1{font:700 19px Georgia,serif;margin:0;white-space:nowrap}
+header nav{display:flex;gap:4px;margin-left:auto}
+header button{background:none;border:0;color:#fff;padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit}
+header button[aria-pressed="true"]{background:rgba(255,255,255,.2)}
+.app{flex:1;display:grid;grid-template-columns:1fr 380px;min-height:0}
+#map{min-height:300px;background:var(--ln)}
+aside{background:var(--sf);border-left:1px solid var(--ln);overflow:auto;padding:14px;min-width:0}
+@media(max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:55vh 1fr}aside{border-left:0;border-top:1px solid var(--ln)}}
+h2{font:700 18px Georgia,serif;margin:0 0 10px}
+.warn{background:#fff3cd;color:#5c4400;border:1px solid #e6c860;border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+label{display:grid;gap:3px;font-size:13px;color:var(--mu)}
+input,select,textarea,button{font:inherit}
+input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:7px;width:100%}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.alt{background:none;color:var(--tx);border:1px solid var(--ln)}
+@media(prefers-color-scheme:dark){.btn{color:#0e1724}}
+.card{display:grid;grid-template-columns:84px 1fr;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--ln);border-radius:8px;padding:6px;margin-bottom:8px;cursor:pointer;color:var(--tx)}
+.card:hover{border-color:var(--tq)}
+.ph{background:linear-gradient(135deg,var(--ac),var(--tq));color:#fff;display:grid;place-items:center;font:700 16px Georgia,serif;border-radius:6px;overflow:hidden;min-height:64px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.big{aspect-ratio:4/3;margin-bottom:10px;font-size:30px}
+.mu{color:var(--mu);font-size:13px}
+form{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cm{border-top:1px solid var(--ln);padding:8px 0}
+.hide{display:none}
+dialog{border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx);padding:16px;max-width:340px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#pg{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 440px;overflow:auto;background:var(--bg)}
+#pg.hide{display:none}
+.app.hide{display:none}
+.pgl{padding:16px;min-width:0}
+.pgr{padding:12px;background:var(--sf);border-left:1px solid var(--ln);min-width:0}
+@media(max-width:900px){#pg{grid-template-columns:1fr}.pgr{border-left:0;border-top:1px solid var(--ln)}}
+.pgimg{background:transparent;border-radius:6px;display:grid;place-items:center;min-height:200px;margin-top:10px}
+.pgimg img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
+.pgimg.noimg{background:linear-gradient(135deg,var(--ac),var(--tq));color:#fff;font:700 54px Georgia,serif;aspect-ratio:16/10;width:100%}
+#pgt{font:700 22px Georgia,serif;margin:14px 0 4px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin:10px 0}
+.meta dt{font-weight:700}.meta dd{margin:0;overflow-wrap:anywhere}
+#pgmap{height:380px;border-radius:6px;overflow:hidden;background:var(--ln)}
+.yr{position:relative;height:22px;margin:8px 0 16px;border-radius:4px;background:linear-gradient(90deg,#1b2a8f,#1aa3a3,#8fbf2a,#e0a21b,#c0392b);color:#fff;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.yr{cursor:pointer;touch-action:none;user-select:none;margin-top:28px}
+.yr i{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border:1px solid #000;border-radius:2px;cursor:grab;z-index:3}
+.yr i::before{content:"";position:absolute;top:-6px;bottom:-6px;left:-12px;right:-12px}
+.yr i::after{content:attr(data-y);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;background:#1c3a63;color:#fff;font:600 12px system-ui,sans-serif;padding:2px 7px;border-radius:10px;white-space:nowrap;pointer-events:none}
+.yr i:focus-visible{outline:3px solid var(--sa)}
+.yr b.dot{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.55);z-index:2;padding:0}
+.yr b.dot.cur{background:#d9971a}
+.yr span{position:relative;z-index:1;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid button{padding:0;border:1px solid var(--ln);border-radius:4px;background:none;cursor:pointer;overflow:hidden;aspect-ratio:1}
+.grid .ph{min-height:0;height:100%;border-radius:0;font-size:12px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs div{position:relative;width:64px;height:64px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#c0392b;color:#fff;cursor:pointer;line-height:1;padding:0}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.strip button{width:72px;height:56px;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;cursor:pointer;background:none}
+.strip button.on{border-color:var(--sa)}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.yr2{position:relative;height:24px;margin:10px 24px 22px;border-radius:12px;background:linear-gradient(90deg,#1b2a8f,#7a1f9a,#c0392b,#e0a21b,#6aa84f);border:1px solid var(--ln);touch-action:none}
+.ysh{position:absolute;top:0;bottom:0;background:rgba(150,160,170,.6);pointer-events:none}
+#ysl{left:0;border-radius:12px 0 0 12px}#ysr{right:0;border-radius:0 12px 12px 0}
+.yh{position:absolute;top:-4px;width:48px;height:30px;margin-left:-24px;border-radius:15px;background:#1c3a63;color:#fff;font-size:12px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 0 0 1px #1c3a63;cursor:grab;user-select:none;touch-action:none}
+.yh:focus-visible{outline:3px solid var(--sa)}
+.yr{display:block;height:24px;margin:10px 24px 22px;padding:0;border-radius:12px;background:linear-gradient(90deg,#1b2a8f,#7a1f9a,#c0392b,#e0a21b,#6aa84f);border:1px solid var(--ln)}
+.yr span{display:none}
+.yr i{top:-4px;bottom:auto;width:48px;height:30px;margin-left:-24px;border-radius:15px;background:#1c3a63;color:#fff;border:2px solid #fff;box-shadow:0 0 0 1px #1c3a63;display:grid;place-items:center}
+.yr i::before{display:none}
+.yr i::after{content:attr(data-y);position:static;transform:none;margin:0;padding:0;background:none;color:#fff;font:12px system-ui,sans-serif}
+.yr b.dot{width:6px;height:6px;margin:-3px 0 0 -3px}
+.yr2 b.dot{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid rgba(0,0,0,.55);z-index:1;pointer-events:auto;cursor:pointer;padding:0}
+.yr2 b.dot.cur{background:#d9971a;width:8px;height:8px;margin:-4px 0 0 -4px}
+#pyr .yh{z-index:3}
+.yr2{height:12px;margin:14px 0 22px;border-radius:6px}
+.ysh{background:rgba(14,26,52,.72)}
+#ysl,#psl{border-radius:6px 0 0 6px}#ysr,#psr{border-radius:0 6px 6px 0}
+.yh{top:-8px;height:28px;width:48px;border-radius:14px}
+.yh{box-shadow:none}
+#pyr .yh,#yr2 .yh{box-sizing:border-box}
+.yh,.yh:focus,.yh:focus-visible,.yr i,.yr i:focus-visible{outline:none;-webkit-tap-highlight-color:transparent}
+.yh,.yh *{transition:none;animation:none}
+.ysh{background:rgba(150,160,170,.6);transition:none}
+.yr2 b.dot{display:none}
+.yr2,.yr2 *{transition:none!important;animation:none!important}
+#psl{left:0}#psr{right:0}
+.ysh{background:rgba(190,198,210,.68)}
+
+.pmkw{background:none;border:0}
+.pmk{position:relative;width:42px;height:42px;border:2px solid #fff;box-shadow:0 0 0 1px #1c3a63,0 2px 4px rgba(0,0,0,.45);background:#222;overflow:hidden;cursor:pointer}
+.pmk img{width:100%;height:100%;object-fit:cover;display:block}
+.pmk.noimg{background:linear-gradient(135deg,#17375e,#1aa3a3);color:#fff;font:700 11px Georgia,serif;display:grid;place-items:center}
+.pmk b{position:absolute;left:0;right:0;bottom:0;padding-top:8px;text-align:center;color:#fff;font:700 12px system-ui,sans-serif;line-height:14px;background:linear-gradient(transparent,rgba(0,0,0,.85));text-shadow:0 0 2px #000}
+.leaflet-tooltip.ptip{background:#1c3a63;color:#fff;border:0;border-radius:2px;padding:4px 8px;font:600 13px system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4);text-align:center}
+.leaflet-tooltip.ptip div{font-weight:400;opacity:.9}
+.leaflet-tooltip-top.ptip::before{border-top-color:#1c3a63}
+#pgmap .leaflet-bar{border:0;box-shadow:none}
+#pgmap .leaflet-bar a{width:30px;height:30px;line-height:30px;margin-bottom:4px;background:#1c3a63;color:#fff;border:0;border-radius:3px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#pgmap .leaflet-bar a:hover{background:#26507f}
+#nme{color:#fff;align-self:center;padding:0 6px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+#lang{width:auto;margin-left:8px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer}
+#lang option{color:#000}
+.app{grid-template-columns:380px 1fr}
+aside{order:-1;border-left:0;border-right:1px solid var(--ln)}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{order:0;border-right:0}}
+.cmt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:2px 0}
+#gal{flex:1;min-height:0;overflow:auto;background:var(--bg)}
+#gal.hide{display:none}
+.galw{padding:14px 18px 24px;max-width:1900px;margin:0 auto}
+.galf{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;background:var(--sf);border:1px solid var(--ln);padding:10px 14px;margin:12px 0}
+.galf label{display:flex;flex-direction:row;align-items:center;gap:8px}
+.galf input{width:110px}.galf #gq{width:240px}
+.galbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pgn{display:flex;border:1px solid var(--ln);border-radius:4px;overflow:hidden;background:var(--sf)}
+.pgn button{border:0;border-right:1px solid var(--ln);background:none;color:var(--tx);padding:6px 11px;cursor:pointer;font:inherit}
+.pgn button:last-child{border-right:0}
+.pgn button.on{background:#2f5f9e;color:#fff}.pgn button:disabled{opacity:.4;cursor:default}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gt{position:relative;display:block;width:100%;aspect-ratio:5/4;padding:0;border:2px solid #1c3a63;background:#222;cursor:pointer;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.45);color:#fff}
+.gt img{width:100%;height:100%;object-fit:cover;display:block}
+.gt.noimg{background:linear-gradient(135deg,#17375e,#1aa3a3);font:700 30px Georgia,serif;display:grid;place-items:center}
+.gt .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(41,92,155,.92);padding:3px 7px;text-align:left;line-height:1.25;font:14px/1.25 system-ui,sans-serif}
+.gt .cap b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt .cap span{display:block;font-size:12px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt .bd{position:absolute;right:6px;bottom:48px;background:#fff;color:#000;border:1px solid #777;font:12px/16px system-ui,sans-serif;padding:0 5px}
+.app{position:relative}
+#ybox{position:absolute;z-index:800;left:calc(380px + (100% - 380px) / 2);transform:translateX(-50%);bottom:34px;width:min(620px,calc(100% - 380px - 40px));display:flex;align-items:center;gap:16px;padding:10px 16px;background:rgba(255,255,255,.94);color:#14233a;border:1px solid var(--ln);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+@media(prefers-color-scheme:dark){#ybox{background:rgba(22,35,58,.95);color:#e8eef6}}
+#ybox h2{font:700 15px Georgia,serif;margin:0;white-space:nowrap}
+#ybox .yr2{flex:1;min-width:120px;margin:0 6px}
+#ybox #cnt{margin:0;white-space:nowrap;font-size:13px}
+@media(max-width:800px){#ybox{left:50%;bottom:auto;top:calc(55vh - 70px);width:calc(100% - 20px);gap:8px;padding:8px 10px}#ybox h2{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<h1 data-i="title">Oʻzbekiston retro</h1>
+<nav><button id="ngal" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><rect x="1" y="1" width="6" height="6"/><rect x="9" y="1" width="6" height="6"/><rect x="1" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/></svg><span data-i="nav_gal">Galereya</span></button><button data-v="add" id="nadd" class="hide" aria-pressed="false" data-i="nav_add">Surat qoʻshish</button><button id="lg" class="hide" type="button" data-i="nav_out">Chiqish</button><button id="nlog" type="button" data-i="nav_login">Kirish</button><button id="nreg" type="button" data-i="nav_reg">Roʻyxatdan oʻtish</button><span id="nme" class="hide"></span><button id="uout" class="hide" type="button" data-i="u_out">Chiqish</button><select id="lang" aria-label="Language"><option value="uz">Oʻzbekcha</option><option value="en">English</option><option value="ru">Русский</option></select></nav>
+</header>
+<div class="app">
+<div id="map"></div>
+<div id="ybox"><h2 data-i="list_h">Suratlar xaritada</h2>
+<div class="yr2" id="yr2" role="group" data-ia="yr_range" aria-label="Yil oraligʻi"><div class="ysh" id="ysl"></div><div class="ysh" id="ysr"></div><div class="yh" id="yh1" role="slider" tabindex="0" data-ia="yr_from" aria-label="Yildan"></div><div class="yh" id="yh2" role="slider" tabindex="0" data-ia="yr_to" aria-label="Yilgacha"></div></div>
+<p class="mu" id="cnt"></p></div>
+
+<aside>
+<div id="warn" class="warn hide"></div>
+
+<section id="v-list">
+<h3 data-i="new_cm" style="font:700 16px Georgia,serif;margin:6px 0 8px">Yangi izohlar</h3>
+<div id="list"></div>
+<div id="blk" class="hide"><h3 data-i="blk_h" style="font:700 16px Georgia,serif;margin:18px 0 8px">Bloklanganlar</h3><div id="blkl"></div></div>
+</section>
+
+<section id="v-add" class="hide">
+<h2 id="ft" data-i="new_photo">Yangi surat</h2>
+<form id="f">
+<p class="mu" id="pt" data-i="pt_hint">1. Xaritada suratga olingan joyni bosing.</p>
+<label><span data-i="f_title">Sarlavha</span><input name="t" required maxlength="80"></label>
+<div class="two">
+<label><span data-i="f_year">Suratga olingan yil</span><input name="y" type="number" min="1800" max="2026" required></label>
+<label><span data-i="f_year2">Yilgacha (ixtiyoriy)</span><input name="y2" type="number" min="1800" max="2026" data-ip="f_year2_ph" placeholder="oraliq boʻlsa"></label>
+</div>
+<label><span data-i="f_imgs">Rasmlar (10 tagacha)</span><input name="i" type="file" accept="image/*" multiple></label>
+<div id="eim" class="thumbs"></div><p class="mu" id="icnt" style="margin:0"></p>
+<label><span data-i="f_desc">Tavsif</span><textarea name="d" rows="3" maxlength="600"></textarea></label>
+<label><span data-i="f_place">Joy (viloyat, shahar)</span><input name="pl" maxlength="120" data-ip="f_place_ph" placeholder="Buxoro viloyati, Buxoro"></label>
+<div class="two"><label><span data-i="f_author">Muallif</span><input name="a" maxlength="80"></label>
+<label><span data-i="f_dir">Suratga olish yoʻnalishi</span><select name="dr"><option value="" data-i="dir_">Nomaʼlum</option><option value="n" data-i="dir_n">↑ shimol</option><option value="ne" data-i="dir_ne">↗ shimoli-sharq</option><option value="e" data-i="dir_e">→ sharq</option><option value="se" data-i="dir_se">↘ janubi-sharq</option><option value="s" data-i="dir_s">↓ janub</option><option value="sw" data-i="dir_sw">↙ janubi-gʻarb</option><option value="w" data-i="dir_w">← gʻarb</option><option value="nw" data-i="dir_nw">↖ shimoli-gʻarb</option></select></label></div>
+<label><span data-i="f_src">Manba (havola yoki nom)</span><input name="src" maxlength="200"></label>
+<button class="btn" type="submit" id="fb" data-i="save">Saqlash</button>
+<p class="mu" id="msg"></p>
+</form>
+</section>
+
+<section id="v-one" class="hide">
+<button class="btn alt" id="back" type="button" data-i="back">Orqaga</button>
+<div id="one" style="margin-top:10px"></div>
+</section>
+</aside>
+</div>
+
+<div id="gal" class="hide"><div class="galw">
+<button class="btn alt" id="galback" type="button" data-i="pg_back">← Xaritaga qaytish</button>
+<div class="galf"><label><span data-i="g_years">Yillar:</span><input id="gy1" type="number" aria-label="min"> – <input id="gy2" type="number" aria-label="max"></label><label><span data-i="g_search">Qidiruv:</span><input id="gq" type="search" maxlength="80"></label></div>
+<div class="galbar"><div id="galpg" class="pgn"></div><div id="galcnt" class="mu"></div></div>
+<div id="galgrid" class="galgrid"></div>
+</div></div>
+<div id="pg" class="hide">
+<div class="pgl"><button class="btn alt" id="pgback" type="button" data-i="pg_back">← Xaritaga qaytish</button>
+<div id="pgimg" class="pgimg"></div><div class="strip" id="pgstrip"></div>
+<h1 id="pgt"></h1><div class="mu" id="pgsub"></div>
+<dl class="meta" id="pgd"></dl>
+<p id="pgdesc"></p>
+<div id="pga"></div>
+<h2 style="font-size:16px;margin-top:18px" data-i="comments">Izohlar</h2><div id="pgc"></div>
+<div id="cmneed" class="hide"><b data-i="cm_need">Izoh qoldirish uchun kiring yoki roʻyxatdan oʻting.</b></div>
+<form id="pgf"><textarea name="c" rows="2" required maxlength="300" data-ip="cm_ph" placeholder="Bu joyni taniysizmi? Izoh qoldiring"></textarea><button class="btn" type="submit" style="margin-top:8px" data-i="cm_add">Izoh qoʻshish</button></form>
+</div>
+<div class="pgr"><p class="mu" id="pgwho" style="margin:0 0 8px"></p><div id="pgmap"></div>
+<div class="yr2" id="pyr" role="group" data-ia="yr_range" aria-label="Yil oraligʻi"><div class="ysh" id="psl"></div><div class="ysh" id="psr"></div><div class="yh" id="ph1" role="slider" tabindex="0" data-ia="yr_from" aria-label="Yildan"></div><div class="yh" id="ph2" role="slider" tabindex="0" data-ia="yr_to" aria-label="Yilgacha"></div></div>
+<h3 style="font:700 15px Georgia,serif;margin:0 0 8px" data-i="near_h">Yaqin atrofdagi suratlar</h3><div class="grid" id="pgnear"></div></div>
+</div>
+<dialog id="ud"><form id="uf"><h2 id="uh"></h2>
+<label><span data-i="u_name">Foydalanuvchi nomi</span><input id="un" required maxlength="30" autocomplete="username"></label>
+<label><span data-i="u_pw">Parol</span><input id="up" type="password" required autocomplete="current-password"></label>
+<label id="up2w"><span data-i="u_pw2">Parolni takrorlang</span><input id="up2" type="password" autocomplete="new-password"></label>
+<p class="mu" id="um" style="color:#c0392b;margin:0"></p><p class="mu" data-i="u_note" style="margin:0">Akkaunt umumiy bazada saqlanadi.</p>
+<div class="two"><button class="btn" type="submit" id="usub"></button><button class="btn alt" type="button" id="uc" data-i="cancel">Bekor qilish</button></div></form></dialog>
+<script>
+/* ====== SOZLAMA: Supabase maʼlumotlarini shu yerga qoʻying (README.md ga qarang) ======
+   Project URL va "anon public" (yoki "publishable") kalit ochiq boʻlishi mumkin. "service_role" kalitini HECH QACHON qoʻymang. */
+var SB_URL="PASTE_SUPABASE_URL_HERE";
+var SB_KEY="PASTE_SUPABASE_ANON_KEY_HERE";
+var EMAIL_DOMAIN="gmail.com"; /* foydalanuvchi nomidan yashirin email yasash uchun; Supabase haqiqiy domen talab qiladi. Xat yuborilmaydi. */
+var SB_OK=!!(window.supabase&&/^https:\/\//.test(SB_URL)&&SB_URL.indexOf("PASTE")<0&&SB_KEY.indexOf("PASTE")<0);
+var sb=SB_OK?window.supabase.createClient(SB_URL,SB_KEY):null;
+var S=[
+{id:"s1",t:"Registon maydoni",y:1900,ll:[39.6542,66.9757],d:"Namuna yozuv: uch madrasa ansambli (XV–XVII asrlar). Rasm yuklanmagan.",s:1},
+{id:"s2",t:"Kalon minorasi",y:1920,ll:[39.7747,64.4177],d:"Namuna yozuv: Buxorodagi Poyi Kalon majmuasi (minora 1127-yilda qurilgan).",s:1},
+{id:"s3",t:"Ichan-Qala",y:1930,ll:[41.3783,60.3597],d:"Namuna yozuv: Xivaning ichki shahri.",s:1},
+{id:"s4",t:"Xast-Imom maydoni",y:1975,ll:[41.3394,69.2381],d:"Namuna yozuv: Toshkentning eski shahar qismi.",s:1},
+{id:"s5",t:"Xudoyorxon saroyi",y:1910,ll:[40.5287,70.9426],d:"Namuna yozuv: Qoʻqondagi XIX asr xonlik saroyi.",s:1}
+];
+
+var I={
+uz:{del_user:"Foydalanuvchini oʻchirish",del_user_q:"{0} akkauntini va uning barcha izohlarini butunlay oʻchirasizmi? Bu amalni qaytarib boʻlmaydi.",blk_user:"Foydalanuvchini bloklash",unblk:"Blokdan chiqarish",blk_q:"{0} foydalanuvchisini bloklaysizmi? U kira olmaydi va izoh yoza olmaydi, izohlari boshqalarga koʻrinmaydi.",blk_h:"Bloklanganlar",u_blocked:"Bu akkaunt bloklangan.",blk_tag:"(bloklangan)",nav_reg:"Roʻyxatdan oʻtish",nav_login:"Kirish",u_out:"Chiqish",reg_h:"Roʻyxatdan oʻtish",login_h:"Kirish",u_name:"Foydalanuvchi nomi",u_pw:"Parol",u_pw2:"Parolni takrorlang",u_go_login:"Akkauntingiz bormi? Kirish",u_go_reg:"Akkauntingiz yoʻqmi? Roʻyxatdan oʻtish",u_bad_name:"Nom 3–30 belgi boʻlsin: harf, raqam, nuqta, pastki chiziq yoki tire.",u_short_pw:"Parol kamida 6 belgi boʻlsin.",u_mismatch:"Parollar mos kelmadi.",u_exists:"Bu nom band.",u_wrong:"Nom yoki parol notoʻgʻri.",u_note:"Akkaunt faqat shu brauzerda saqlanadi.",cm_need:"Izoh qoldirish uchun kiring yoki roʻyxatdan oʻting.",del_cm:"Izohni oʻchirish",del_cm_q:"Bu izohni oʻchirasizmi?",nav_gal:"Galereya",g_years:"Yillar:",g_search:"Qidiruv:",g_cnt:"Koʻrsatilgan {0}–{1} / {2}",g_empty:"Mos surat topilmadi.",new_cm:"Yangi izohlar",doctitle:"Oʻzbekiston retro suratlari",title:"Oʻzbekiston retro",nav_list:"Suratlar",nav_add:"Surat qoʻshish",nav_out:"Admin: chiqish",list_h:"Suratlar xaritada",yr_range:"Yil oraligʻi",yr_from:"Yildan",yr_to:"Yilgacha",new_photo:"Yangi surat",edit_photo:"Suratni tahrirlash",pt_hint:"1. Xaritada suratga olingan joyni bosing.",pt_set:"Joy tanlandi: {0}, {1} (belgini sudrab surishingiz mumkin)",f_title:"Sarlavha",f_year:"Suratga olingan yil",f_year2:"Yilgacha (ixtiyoriy)",f_year2_ph:"oraliq boʻlsa",f_imgs:"Rasmlar (10 tagacha)",f_desc:"Tavsif",f_place:"Joy (viloyat, shahar)",f_place_ph:"Buxoro viloyati, Buxoro",f_author:"Muallif",f_dir:"Suratga olish yoʻnalishi",dir_:"Nomaʼlum",dir_n:"↑ shimol",dir_ne:"↗ shimoli-sharq",dir_e:"→ sharq",dir_se:"↘ janubi-sharq",dir_s:"↓ janub",dir_sw:"↙ janubi-gʻarb",dir_w:"← gʻarb",dir_nw:"↖ shimoli-gʻarb",f_src:"Manba (havola yoki nom)",save:"Saqlash",save_ch:"Oʻzgarishlarni saqlash",back:"Orqaga",pg_back:"← Xaritaga qaytish",comments:"Izohlar",cm_ph:"Bu joyni taniysizmi? Izoh qoldiring",cm_add:"Izoh qoʻshish",cm_none:"Hozircha izoh yoʻq.",near_h:"Yaqin atrofdagi suratlar",near_none:"Bu yillar oraligʻida yaqin atrofda surat yoʻq.",none_range:"Bu yillar oraligʻida surat yoʻq.",adm_h:"Admin kirish",adm_pw:"Parol",adm_in:"Kirish",cancel:"Bekor qilish",adm_bad:"Parol notoʻgʻri.",adm_https:"Bu sahifa https yoki fayl rejimida ochilishi kerak.",cnt:"{0} ta surat",imgn:"{0} ta rasm",sample:"(namuna)",rm_img:"Rasmni olib tashlash",saved_imgs:"Saqlangan rasmlar: {0} / 10",m_author:"Muallif:",m_src:"Manba:",m_dir:"Suratga olish yoʻnalishi:",m_loc:"Joylashuv:",m_mod:"Oxirgi oʻzgarish:",added:"Qoʻshilgan: {0}",sample_rec:"Namuna yozuv",edit:"Tahrirlash",del:"Suratni oʻchirish",del_q:"Bu suratni oʻchirasizmi?",need_pt:"Avval xaritada joyni belgilang.",y2_bad:"Yilgacha qiymati boshlangʻich yildan kichik boʻlmasin.",max10:"Bitta joyga eng koʻpi bilan 10 ta rasm qoʻshish mumkin.",saving:"Saqlanmoqda...",mem_full:"Xotira toʻlgan: sahifani yopsangiz oʻzgarish yoʻqoladi.",tile_err:"Xarita rasmlari yuklanmadi. Internetni tekshiring.",map_err:"Xarita yuklanmadi. Internetni tekshiring."},
+en:{del_user:"Delete user",del_user_q:"Permanently delete {0}'s account and all their comments? This cannot be undone.",blk_user:"Block user",unblk:"Unblock",blk_q:"Block {0}? They won't be able to log in or comment, and their comments will be hidden from others.",blk_h:"Blocked users",u_blocked:"This account is blocked.",blk_tag:"(blocked)",nav_reg:"Register",nav_login:"Log in",u_out:"Log out",reg_h:"Register",login_h:"Log in",u_name:"Username",u_pw:"Password",u_pw2:"Repeat password",u_go_login:"Already have an account? Log in",u_go_reg:"No account yet? Register",u_bad_name:"Username: 3–30 characters: letters, digits, dot, underscore or hyphen.",u_short_pw:"Password must be at least 6 characters.",u_mismatch:"Passwords do not match.",u_exists:"This username is taken.",u_wrong:"Wrong username or password.",u_note:"Accounts are stored in this browser only.",cm_need:"Register or log in to leave a comment.",del_cm:"Delete comment",del_cm_q:"Delete this comment?",nav_gal:"Gallery",g_years:"Years:",g_search:"Search:",g_cnt:"Showing {0}–{1} of {2}",g_empty:"No matching photos.",new_cm:"New comments",doctitle:"Retro Uzbekistan photos",title:"Retro Uzbekistan",nav_list:"Photos",nav_add:"Add photo",nav_out:"Admin: log out",list_h:"Photos on the map",yr_range:"Year range",yr_from:"From year",yr_to:"To year",new_photo:"New photo",edit_photo:"Edit photo",pt_hint:"1. Click the place on the map where the photo was taken.",pt_set:"Location selected: {0}, {1} (you can drag the marker)",f_title:"Title",f_year:"Year taken",f_year2:"To year (optional)",f_year2_ph:"if a range",f_imgs:"Images (up to 10)",f_desc:"Description",f_place:"Place (region, city)",f_place_ph:"Bukhara region, Bukhara",f_author:"Author",f_dir:"Shooting direction",dir_:"Unknown",dir_n:"↑ north",dir_ne:"↗ north-east",dir_e:"→ east",dir_se:"↘ south-east",dir_s:"↓ south",dir_sw:"↙ south-west",dir_w:"← west",dir_nw:"↖ north-west",f_src:"Source (link or name)",save:"Save",save_ch:"Save changes",back:"Back",pg_back:"← Back to map",comments:"Comments",cm_ph:"Do you recognise this place? Leave a comment",cm_add:"Add comment",cm_none:"No comments yet.",near_h:"Nearby photos",near_none:"No nearby photos in this year range.",none_range:"No photos in this year range.",adm_h:"Admin login",adm_pw:"Password",adm_in:"Log in",cancel:"Cancel",adm_bad:"Wrong password.",adm_https:"This page must be opened over https or as a local file.",cnt:"{0} photos",cnt1:"1 photo",imgn:"{0} images",sample:"(sample)",rm_img:"Remove image",saved_imgs:"Saved images: {0} / 10",m_author:"Author:",m_src:"Source:",m_dir:"Shooting direction:",m_loc:"Location:",m_mod:"Last modified:",added:"Added: {0}",sample_rec:"Sample entry",edit:"Edit",del:"Delete photo",del_q:"Delete this photo?",need_pt:"First mark the place on the map.",y2_bad:"The end year must not be earlier than the start year.",max10:"At most 10 images can be added to one place.",saving:"Saving...",mem_full:"Storage is full: changes will be lost if you close the page.",tile_err:"Map tiles failed to load. Check your internet connection.",map_err:"The map failed to load. Check your internet connection."},
+ru:{del_user:"Удалить пользователя",del_user_q:"Навсегда удалить аккаунт {0} и все его комментарии? Это действие нельзя отменить.",blk_user:"Заблокировать пользователя",unblk:"Разблокировать",blk_q:"Заблокировать {0}? Он не сможет входить и писать комментарии, его комментарии будут скрыты от других.",blk_h:"Заблокированные",u_blocked:"Этот аккаунт заблокирован.",blk_tag:"(заблокирован)",nav_reg:"Регистрация",nav_login:"Вход",u_out:"Выйти",reg_h:"Регистрация",login_h:"Вход",u_name:"Имя пользователя",u_pw:"Пароль",u_pw2:"Повторите пароль",u_go_login:"Уже есть аккаунт? Войти",u_go_reg:"Нет аккаунта? Зарегистрироваться",u_bad_name:"Имя: 3–30 символов: буквы, цифры, точка, подчёркивание или дефис.",u_short_pw:"Пароль — не менее 6 символов.",u_mismatch:"Пароли не совпадают.",u_exists:"Это имя занято.",u_wrong:"Неверное имя или пароль.",u_note:"Аккаунт хранится только в этом браузере.",cm_need:"Чтобы оставить комментарий, зарегистрируйтесь или войдите.",del_cm:"Удалить комментарий",del_cm_q:"Удалить этот комментарий?",nav_gal:"Галерея",g_years:"Годы:",g_search:"Поиск:",g_cnt:"Показано {0}–{1} из {2}",g_empty:"Подходящих фото нет.",new_cm:"Новые комментарии",doctitle:"Ретро-фото Узбекистана",title:"Ретро Узбекистан",nav_list:"Фото",nav_add:"Добавить фото",nav_out:"Админ: выйти",list_h:"Фото на карте",yr_range:"Диапазон лет",yr_from:"С года",yr_to:"По год",new_photo:"Новое фото",edit_photo:"Редактировать фото",pt_hint:"1. Нажмите на карте место съёмки.",pt_set:"Место выбрано: {0}, {1} (маркер можно перетащить)",f_title:"Название",f_year:"Год съёмки",f_year2:"По год (необязательно)",f_year2_ph:"если период",f_imgs:"Изображения (до 10)",f_desc:"Описание",f_place:"Место (область, город)",f_place_ph:"Бухарская область, Бухара",f_author:"Автор",f_dir:"Направление съёмки",dir_:"Неизвестно",dir_n:"↑ север",dir_ne:"↗ северо-восток",dir_e:"→ восток",dir_se:"↘ юго-восток",dir_s:"↓ юг",dir_sw:"↙ юго-запад",dir_w:"← запад",dir_nw:"↖ северо-запад",f_src:"Источник (ссылка или название)",save:"Сохранить",save_ch:"Сохранить изменения",back:"Назад",pg_back:"← Назад к карте",comments:"Комментарии",cm_ph:"Узнаёте это место? Оставьте комментарий",cm_add:"Добавить комментарий",cm_none:"Комментариев пока нет.",near_h:"Фото поблизости",near_none:"В этом диапазоне лет поблизости фото нет.",none_range:"В этом диапазоне лет фото нет.",adm_h:"Вход администратора",adm_pw:"Пароль",adm_in:"Войти",cancel:"Отмена",adm_bad:"Неверный пароль.",adm_https:"Страницу нужно открыть по https или как локальный файл.",cnt:"{0} фото",imgn:"{0} изобр.",sample:"(пример)",rm_img:"Удалить изображение",saved_imgs:"Сохранённых изображений: {0} / 10",m_author:"Автор:",m_src:"Источник:",m_dir:"Направление съёмки:",m_loc:"Координаты:",m_mod:"Изменено:",added:"Добавлено: {0}",sample_rec:"Пример записи",edit:"Редактировать",del:"Удалить фото",del_q:"Удалить это фото?",need_pt:"Сначала отметьте место на карте.",y2_bad:"Конечный год не может быть раньше начального.",max10:"К одному месту можно добавить не более 10 изображений.",saving:"Сохранение...",mem_full:"Память заполнена: при закрытии страницы изменения пропадут.",tile_err:"Не удалось загрузить плитки карты. Проверьте интернет.",map_err:"Карта не загрузилась. Проверьте интернет."}
+};
+I.uz.u_note="Akkaunt umumiy bazada saqlanadi.";I.en.u_note="Accounts are stored in the shared database.";I.ru.u_note="Аккаунт хранится в общей базе данных.";
+I.uz.sb_conf="Supabase’da Confirm email oʻchirilmagan.";I.en.sb_conf="Turn off Confirm email in Supabase.";I.ru.sb_conf="Отключите Confirm email в Supabase.";
+I.uz.sb_cfg="Maʼlumotlar bazasi sozlanmagan (index.html dagi SB_URL va SB_KEY). Hozir faqat namunalar koʻrinadi.";I.en.sb_cfg="Database is not configured (SB_URL and SB_KEY in index.html). Only samples are shown.";I.ru.sb_cfg="База данных не настроена (SB_URL и SB_KEY в index.html). Показаны только примеры.";
+I.uz.sb_err="Xatolik: ";I.en.sb_err="Error: ";I.ru.sb_err="Ошибка: ";
+var SL={
+en:{s1:["Registan Square","Sample entry: the ensemble of three madrasas (15th–17th centuries). No image uploaded."],s2:["Kalyan Minaret","Sample entry: the Poi Kalon complex in Bukhara (minaret built in 1127)."],s3:["Itchan Kala","Sample entry: the inner town of Khiva."],s4:["Khast Imam Square","Sample entry: the old city part of Tashkent."],s5:["Khudayar Khan Palace","Sample entry: the 19th-century khan's palace in Kokand."]},
+ru:{s1:["Площадь Регистан","Пример записи: ансамбль трёх медресе (XV–XVII века). Изображение не загружено."],s2:["Минарет Калян","Пример записи: комплекс Пои-Калян в Бухаре (минарет построен в 1127 году)."],s3:["Ичан-Кала","Пример записи: внутренний город Хивы."],s4:["Площадь Хаст-Имам","Пример записи: старая часть Ташкента."],s5:["Дворец Худояр-хана","Пример записи: ханский дворец XIX века в Коканде."]}};
+var LG="uz";try{var sl=localStorage.getItem("uzr-l");if(sl&&I[sl])LG=sl}catch(e){}
+function t(k,a,b,c){var v=(I[LG]&&I[LG][k]);if(v===undefined)v=I.uz[k];if(v===undefined)return k;
+ if(k==="cnt"&&LG==="en"&&a===1)v=I.en.cnt1;
+ return v.replace("{0}",a===undefined?"":a).replace("{1}",b===undefined?"":b).replace("{2}",c===undefined?"":c)}
+var LOC={uz:"uz-UZ",en:"en-GB",ru:"ru-RU"};
+var U=[],D=[],E={},editId=null,adm=false,CM={},map,cl,tmp,pt,adding=false,cur=null;
+function $(i){return document.getElementById(i)}
+function all(){return S.concat(U).filter(function(x){return D.indexOf(x.id)<0}).map(function(x){if(x.s&&SL[LG]&&SL[LG][x.id])x=Object.assign({},x,{t:SL[LG][x.id][0],d:SL[LG][x.id][1]});return E[x.id]?Object.assign({},x,E[x.id]):x})}
+function view(v){if(v==="add"&&!adm)v="list";
+ editId=null;var fm=$("f");editImgs=[];drawEim();$("ft").textContent=t("new_photo");$("fb").textContent=t("save");
+ if(v==="add"){fm.reset();$("pt").textContent=t("pt_hint");if(tmp){tmp.remove();tmp=null}pt=null}
+["list","add","one"].forEach(function(k){$("v-"+k).classList.toggle("hide",k!==v)});
+ [].forEach.call(document.querySelectorAll("header button[data-v]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v))});
+ adding=v==="add";if(!adding&&tmp){tmp.remove();tmp=null;pt=null}}
+[].forEach.call(document.querySelectorAll("header button[data-v]"),function(b){b.onclick=function(){view(b.dataset.v==="add"&&adding?"list":b.dataset.v)}});
+$("back").onclick=function(){view("list")};
+var yMin=1800,yMax=2026,yLo=1800,yHi=2026,ySet=0;
+function yrs(s){return s.y+(s.y2&&s.y2>s.y?"–"+s.y2:"")}
+function bounds(){var a=all();if(!a.length)return;var mn=1e9,mx=-1e9;a.forEach(function(s){mn=Math.min(mn,s.y);mx=Math.max(mx,s.y2||s.y)});if(mn===mx)mx=mn+1;yMin=mn;yMax=mx;
+ if(!ySet){yLo=yMin;yHi=yMax}else{yLo=Math.max(yMin,Math.min(yLo,yMax));yHi=Math.max(yMin,Math.min(yHi,yMax));if(yLo>yHi)yLo=yHi}}
+function pc(v){return(v-yMin)/(yMax-yMin)*100}
+function drawYr(){var h1=$("yh1"),h2=$("yh2");h1.style.left=xL(yLo);h2.style.left=xR(yHi);h1.textContent=yLo;h2.textContent=yHi;
+ $("ysl").style.width=xL(yLo);$("ysr").style.width="calc(100% - 70px - "+pF(yHi).toFixed(5)+" * (100% - 94px))";
+ [h1,h2].forEach(function(h,i){h.setAttribute("aria-valuemin",yMin);h.setAttribute("aria-valuemax",yMax);h.setAttribute("aria-valuenow",i?yHi:yLo)})}
+[["yh1",0],["yh2",1]].forEach(function(p){var el=$(p[0]),fixed=0,drag=false;
+ function stop(){drag=false}
+ el.addEventListener("pointerdown",function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}fixed=p[1]?yLo:yHi;drag=true;el.focus()});
+ el.addEventListener("pointermove",function(e){if(!drag)return;var r=$("yr2").getBoundingClientRect(),W=Math.max(1,r.width-94),k=Math.max(0,Math.min(1,(e.clientX-r.left-(p[1]?70:24))/W)),v=Math.round(yMin+k*(yMax-yMin));if(p[1])yHi=Math.max(v,yLo);else yLo=Math.min(v,yHi);ySet=1;render()});
+ el.addEventListener("pointerup",stop);el.addEventListener("pointercancel",stop);
+ el.addEventListener("keydown",function(e){var d=(e.key==="ArrowLeft"||e.key==="ArrowDown")?-1:(e.key==="ArrowRight"||e.key==="ArrowUp")?1:0;if(!d)return;e.preventDefault();
+  if(p[1])yHi=Math.max(yLo,Math.min(yMax,yHi+d));else yLo=Math.min(yHi,Math.max(yMin,yLo+d));ySet=1;render()})});
+
+function filtered(){return all().filter(function(s){return(s.y2||s.y)>=yLo&&s.y<=yHi}).sort(function(x,y){return x.y-y.y})}
+function render(){bounds();drawYr();
+ var Q=filtered();$("cnt").textContent=t("cnt",Q.length);
+ var ls=$("list");ls.innerHTML="";
+ var items=[];Q.forEach(function(s){(CM[s.id]||[]).forEach(function(c,i){if(typeof c!=="string"&&c.u&&isBl(c.u)&&!adm)return;items.push({s:s,t:typeof c==="string"?c:c.t,at:typeof c==="string"?0:(c.at||0),u:typeof c==="string"?"":(c.u||""),i:i})})});
+ items.sort(function(x,y){return y.at-x.at||y.i-x.i});
+ items.slice(0,30).forEach(function(it){var s=it.s,b=document.createElement("button");b.className="card";b.type="button";
+  b.innerHTML='<div class="ph"></div><div><b></b><div class="cmt"></div><div class="mu"></div></div>';
+  var ph=b.querySelector(".ph"),f0=imgs(s)[0];if(f0){var im=document.createElement("img");im.src=f0;im.alt="";ph.appendChild(im)}else ph.textContent=s.y;
+  b.querySelector("b").textContent=s.t;b.querySelector(".cmt").textContent=it.t;b.querySelector(".mu").textContent=yrs(s)+(it.u?" · "+it.u:"")+(it.at?" · "+fmt(it.at):"");
+  b.onclick=function(){open(s)};ls.appendChild(b)});
+ if(!items.length){var np=document.createElement("p");np.className="mu";np.textContent=t("cm_none");ls.appendChild(np)}
+ drawBlk();
+ if(cl){cl.clearLayers();cl.addLayers(Q.map(function(s){var m=L.circleMarker(s.ll,{radius:9,color:"#fff",weight:2,fillColor:s.s?"#17375e":"#d9971a",fillOpacity:1});m.bindTooltip(s.t+", "+s.y);m.on("click",function(){if(!adding)open(s)});return m}))}
+}
+var editImgs=[];
+function imgs(s){return Array.isArray(s.imgs)?s.imgs:(s.img?[s.img]:[])}
+function drawEim(){var h=$("eim");h.innerHTML="";editImgs.forEach(function(u,i){var d=document.createElement("div"),m=document.createElement("img"),b=document.createElement("button");m.src=u;m.alt="";b.type="button";b.textContent="×";b.setAttribute("aria-label",t("rm_img"));b.onclick=function(){editImgs.splice(i,1);drawEim()};d.appendChild(m);d.appendChild(b);h.appendChild(d)});$("icnt").textContent=editImgs.length?t("saved_imgs",editImgs.length):""}
+var pm=null;
+function dirTxt(k){return k?t("dir_"+k):""}
+function open(s){if(location.hash==="#p-"+s.id)showPage(s);else location.hash="p-"+s.id}
+var fromGal=false;
+function hidePage(){fromGal=false;$("pg").classList.add("hide");$("gal").classList.add("hide");document.querySelector(".app").classList.remove("hide");if(map)map.invalidateSize()}
+function closePage(){if(fromGal){location.hash="gallery";return}try{history.pushState(null,"",location.pathname+location.search)}catch(e){location.hash=""}hidePage()}
+function route(){if(location.hash==="#gallery"){showGallery();return}var m=location.hash.match(/^#p-(.+)$/);if(m){var f=all().filter(function(x){return x.id===m[1]})[0];if(f){showPage(f);return}}hidePage()}
+function dist(a,b){var dx=(a[1]-b[1])*Math.cos(a[0]*Math.PI/180),dy=a[0]-b[0];return Math.sqrt(dx*dx+dy*dy)}
+function fmt(t){var d=new Date(t);return d.toLocaleDateString(LOC[LG])+" "+d.toLocaleTimeString(LOC[LG],{hour:"2-digit",minute:"2-digit"})}
+var tShown=0;
+function tiles(m){
+ /* Fayl kompyuterdan ochilganda (file://) tile.openstreetmap.org 403 qaytaradi, shuning uchun xuddi shu OSM xaritasining nusxasi ishlatiladi. */
+ var url=location.protocol==="file:"?"https://tile.openstreetmap.de/{z}/{x}/{y}.png":"https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+ var osm=L.tileLayer(url,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+ osm.on("tileerror",function(){if(tShown)return;tShown=1;var w=$("warn");w.classList.remove("hide");w.textContent=t("tile_err")})}
+var pq=null;
+function tipEl(o){var d=document.createElement("div"),t=document.createElement("b"),y=document.createElement("div");t.textContent=o.t;y.textContent=yrs(o);d.appendChild(t);d.appendChild(y);return d}
+function pmIcon(o){var w=document.createElement("div");w.className="pmk";var f=imgs(o)[0];
+ if(f){var m=document.createElement("img");m.src=f;m.alt="";w.appendChild(m)}else{w.classList.add("noimg");w.appendChild(document.createTextNode(o.y))}
+ var n=document.createElement("b");n.textContent=imgs(o).length||1;w.appendChild(n);
+ return L.divIcon({html:w,className:"pmkw",iconSize:[42,42],iconAnchor:[21,21]})}
+function drawPq(s){if(!pq)return;pq.clearLayers();
+ all().filter(function(o){return o.id===s.id||inPr(o)}).forEach(function(o){var c=o.id===s.id,m;
+  if(c)m=L.circleMarker(o.ll,{radius:11,color:"#fff",weight:2,fillColor:"#d9971a",fillOpacity:1,interactive:true});
+  else m=L.marker(o.ll,{icon:pmIcon(o),riseOnHover:true});
+  m.bindTooltip(tipEl(o),{className:"ptip",direction:"top",offset:c?[0,-8]:[0,-22]});
+  if(!c)m.on("click",function(){open(o)});m.addTo(pq)})}
+function miniMap(s){
+ if(!window.L||!L.map)return;
+ if(!pm){pm=L.map("pgmap");tiles(pm);pq=L.layerGroup().addTo(pm)}
+ pm.invalidateSize();pm.setView(s.ll,15);drawPq(s)}
+function showPage(s){updateCmForm();
+ cur=s;document.querySelector(".app").classList.add("hide");$("gal").classList.add("hide");$("pg").classList.remove("hide");$("pg").scrollTop=0;
+ var im=$("pgimg");im.innerHTML="";im.className="pgimg";
+ var gi=imgs(s),st=$("pgstrip");st.innerHTML="";
+ function showImg(k){im.innerHTML="";im.className="pgimg";if(gi.length){var i=document.createElement("img");i.src=gi[k];i.alt=s.t;im.appendChild(i)}else{im.classList.add("noimg");im.textContent=s.y}[].forEach.call(st.children,function(c,j){c.classList.toggle("on",j===k)})}
+ if(gi.length>1)gi.forEach(function(u,k){var b=document.createElement("button");b.type="button";var m=document.createElement("img");m.src=u;m.alt="";b.appendChild(m);b.onclick=function(){showImg(k)};st.appendChild(b)});
+ showImg(0);
+ $("pgt").textContent=s.t;$("pgsub").textContent=yrs(s)+(s.pl?", "+s.pl:"")+(s.s?" "+t("sample"):"");
+ var dl=$("pgd");dl.innerHTML="";
+ function row(k,v){if(!v)return;var a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;if(typeof v==="string")b.textContent=v;else b.appendChild(v);dl.appendChild(a);dl.appendChild(b)}
+ row(t("m_author"),s.a);
+ if(s.src){if(/^https?:\/\//i.test(s.src)){var l=document.createElement("a");l.href=s.src;l.target="_blank";l.rel="noopener noreferrer";l.textContent=s.src;row(t("m_src"),l)}else row(t("m_src"),s.src)}
+ row(t("m_dir"),dirTxt(s.dr||""));
+ row(t("m_loc"),s.ll[0].toFixed(5)+", "+s.ll[1].toFixed(5));
+ row(t("m_mod"),s.mod?fmt(s.mod):"");
+ $("pgdesc").textContent=s.d||"";
+ $("pgwho").textContent=s.at?t("added",fmt(s.at)):t("sample_rec");
+ var pa=$("pga");pa.innerHTML="";
+ if(adm){var ed=document.createElement("button");ed.className="btn";ed.type="button";ed.style.marginRight="8px";ed.textContent=t("edit");ed.onclick=function(){closePage();startEdit(s)};pa.appendChild(ed);
+  var x=document.createElement("button");x.className="btn alt";x.type="button";x.textContent=t("del");x.onclick=async function(){if(!confirm(t("del_q")))return;var rr=s.s?await sb.from("photos").upsert({id:s.id,kind:"deleted",data:{}}):await sb.from("photos").delete().eq("id",s.id);if(rr.error){alert(t("sb_err")+rr.error.message);return}if(s.s)D.push(s.id);else U=U.filter(function(u){return u.id!==s.id});closePage();render();view("list")};pa.appendChild(x)}
+ drawCm();
+ drawNear();
+ miniMap(s)}
+var pLo=null,pHi=null,pRaf=0;
+function pF(v){return yMax>yMin?Math.max(0,Math.min(1,(v-yMin)/(yMax-yMin))):0}
+function pPct(v){return pF(v)*100}
+function xL(v){return"calc(24px + "+pF(v).toFixed(5)+" * (100% - 94px))"}
+function xR(v){return"calc(70px + "+pF(v).toFixed(5)+" * (100% - 94px))"}
+function inPr(o){return(o.y2||o.y)>=pLo&&o.y<=pHi}
+function drawPr(){if(pLo===null){pLo=yMin;pHi=yMax}pLo=Math.max(yMin,Math.min(pLo,yMax));pHi=Math.max(yMin,Math.min(pHi,yMax));if(pLo>pHi)pLo=pHi;
+ var h1=$("ph1"),h2=$("ph2");h1.style.left=xL(pLo);h2.style.left=xR(pHi);h1.textContent=pLo;h2.textContent=pHi;
+ $("psl").style.width=xL(pLo);$("psr").style.width="calc(100% - 70px - "+pF(pHi).toFixed(5)+" * (100% - 94px))";
+ [h1,h2].forEach(function(h,i){h.setAttribute("aria-valuemin",yMin);h.setAttribute("aria-valuemax",yMax);h.setAttribute("aria-valuenow",i?pHi:pLo)})}
+function drawNear(){var s=cur;if(!s)return;drawPr();
+ var nb=all().filter(function(o){return o.id!==s.id&&inPr(o)}).sort(function(p,q){return dist(p.ll,s.ll)-dist(q.ll,s.ll)}).slice(0,12),g=$("pgnear");g.innerHTML="";
+ if(!nb.length){var np=document.createElement("p");np.className="mu";np.style.gridColumn="1/-1";np.textContent=t("near_none");g.appendChild(np)}
+ nb.forEach(function(o){var b=document.createElement("button");b.type="button";b.title=o.t+", "+o.y;var p=document.createElement("div");p.className="ph";var o0=imgs(o)[0];if(o0){var m=document.createElement("img");m.src=o0;m.alt=o.t;p.appendChild(m)}else p.textContent=o.y;b.appendChild(p);b.onclick=function(){open(o)};g.appendChild(b)});
+ var bar=$("pyr");[].slice.call(bar.querySelectorAll("b.dot")).forEach(function(d){d.remove()});
+ nb.concat([s]).forEach(function(o){var d=document.createElement("b");d.className="dot"+(o.id===s.id?" cur":"");d.style.left="calc(47px + "+pF(o.y).toFixed(5)+" * (100% - 94px))";d.title=o.t+", "+o.y;bar.appendChild(d)});
+ drawPq(s)}
+[["ph1",0],["ph2",1]].forEach(function(q){var el=$(q[0]),fixed=0,drag=false;
+ function stop(){drag=false}
+ el.addEventListener("pointerdown",function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}fixed=q[1]?pLo:pHi;drag=true;el.focus()});
+ el.addEventListener("pointermove",function(e){if(!drag)return;var r=$("pyr").getBoundingClientRect(),W=Math.max(1,r.width-94),x=e.clientX-r.left-(q[1]?70:24),k=Math.max(0,Math.min(1,x/W)),v=Math.round(yMin+k*(yMax-yMin));if(q[1])pHi=Math.max(v,pLo);else pLo=Math.min(v,pHi);drawPr();if(!pRaf)pRaf=requestAnimationFrame(function(){pRaf=0;drawNear()})});
+ el.addEventListener("pointerup",stop);el.addEventListener("pointercancel",stop);
+ el.addEventListener("keydown",function(e){var d=(e.key==="ArrowLeft"||e.key==="ArrowDown")?-1:(e.key==="ArrowRight"||e.key==="ArrowUp")?1:0;if(!d)return;e.preventDefault();
+  if(q[1])pHi=Math.max(pLo,Math.min(yMax,pHi+d));else pLo=Math.min(pHi,Math.max(yMin,pLo+d));drawNear()})});
+var gPage=1,GP=30;
+function galList(){var y1=$("gy1").value===""?null:+$("gy1").value,y2=$("gy2").value===""?null:+$("gy2").value,q=$("gq").value.trim().toLowerCase();
+ return all().filter(function(s){if(y1!==null&&(s.y2||s.y)<y1)return false;if(y2!==null&&s.y>y2)return false;
+  if(q&&((s.t||"")+" "+(s.pl||"")+" "+(s.d||"")).toLowerCase().indexOf(q)<0)return false;return true}).sort(function(a,b){return a.y-b.y})}
+function showGallery(){fromGal=true;document.querySelector(".app").classList.add("hide");$("pg").classList.add("hide");$("gal").classList.remove("hide");$("gal").scrollTop=0;renderGal()}
+function renderGal(){var Q=galList(),n=Q.length,pages=Math.max(1,Math.ceil(n/GP));gPage=Math.max(1,Math.min(gPage,pages));
+ var from=n?(gPage-1)*GP+1:0,to=Math.min(n,gPage*GP);$("galcnt").textContent=t("g_cnt",from,to,n);
+ var pg=$("galpg");pg.innerHTML="";
+ function btn(label,page,on,dis){var b=document.createElement("button");b.type="button";b.textContent=label;if(on)b.className="on";if(dis)b.disabled=true;b.onclick=function(){gPage=page;renderGal();$("gal").scrollTop=0};pg.appendChild(b)}
+ if(pages>1){btn("««",1,false,gPage===1);btn("«",gPage-1,false,gPage===1);
+  var st=Math.max(1,Math.min(gPage-2,pages-4)),en=Math.min(pages,st+4);for(var i=st;i<=en;i++)btn(String(i),i,i===gPage,false);
+  btn("»",gPage+1,false,gPage===pages);btn("»»",pages,false,gPage===pages)}
+ var g=$("galgrid");g.innerHTML="";
+ if(!n){var np=document.createElement("p");np.className="mu";np.textContent=t("g_empty");g.appendChild(np);return}
+ Q.slice((gPage-1)*GP,gPage*GP).forEach(function(s){var b=document.createElement("button");b.type="button";b.className="gt";var f=imgs(s)[0];
+  if(f){var im=document.createElement("img");im.src=f;im.alt=s.t;im.loading="lazy";b.appendChild(im)}else{b.classList.add("noimg");b.appendChild(document.createTextNode(s.y))}
+  if(imgs(s).length>1){var bd=document.createElement("div");bd.className="bd";bd.textContent=imgs(s).length;b.appendChild(bd)}
+  var cp=document.createElement("div");cp.className="cap";var c1=document.createElement("b"),c2=document.createElement("span");c1.textContent=s.t;c2.textContent=yrs(s)+(s.pl?", "+s.pl:"");cp.appendChild(c1);cp.appendChild(c2);b.appendChild(cp);b.title=s.t+", "+yrs(s);
+  b.onclick=function(){open(s)};g.appendChild(b)})}
+["gy1","gy2","gq"].forEach(function(id){$(id).addEventListener("input",function(){gPage=1;renderGal()})});
+$("galback").onclick=function(){fromGal=false;closePage()};
+$("ngal").onclick=function(){var u=location.href.split("#")[0]+"#gallery";var w=window.open(u,"_blank");if(!w)location.hash="gallery"};
+var BL=[];
+function isBl(n){return !!n&&BL.indexOf(String(n).toLowerCase())>=0}
+async function blockToggle(n){var k=String(n).toLowerCase(),b=!isBl(n);
+ if(b&&!confirm(t("blk_q",n)))return;
+ var r=await sb.from("profiles").update({blocked:b}).eq("username_key",k);if(r.error){alert(t("sb_err")+r.error.message);return}
+ if(b){BL.push(k);if(me&&me.toLowerCase()===k)setMe(null)}else BL=BL.filter(function(x){return x!==k});
+ var uu=USERS.filter(function(x){return x.k===k})[0];if(uu)uu.b=b;
+ if(cur&&!$("pg").classList.contains("hide"))drawCm();render()}
+async function deleteUser(n){var k=String(n).toLowerCase();if(!confirm(t("del_user_q",n)))return;
+ var r=await sb.rpc("admin_delete_user",{p_key:k});if(r.error){alert(t("sb_err")+r.error.message);return}
+ USERS=USERS.filter(function(x){return x.k!==k});
+ Object.keys(CM).forEach(function(id){CM[id]=(CM[id]||[]).filter(function(c){return !(c&&c.u&&String(c.u).toLowerCase()===k)});if(!CM[id].length)delete CM[id]});
+ BL=BL.filter(function(x){return x!==k});
+ if(me&&me.toLowerCase()===k)setMe(null);
+ if(cur&&!$("pg").classList.contains("hide"))drawCm();render()}
+function drawBlk(){var bx=$("blk"),l=$("blkl");l.innerHTML="";bx.classList.toggle("hide",!adm||!BL.length);if(!adm)return;
+ BL.forEach(function(k){var u=USERS.filter(function(x){return x.k===k})[0],r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0";
+  var n=document.createElement("span");n.textContent=u?u.n:k;var b=document.createElement("button");b.type="button";b.className="btn alt";b.style.cssText="padding:3px 9px;font-size:12px";b.textContent=t("unblk");b.onclick=function(){blockToggle(u?u.n:k)};var du=document.createElement("button");du.type="button";du.className="btn alt";du.style.cssText="padding:3px 9px;font-size:12px;color:#c0392b";du.textContent=t("del_user");du.onclick=function(){deleteUser(u?u.n:k)};var bw=document.createElement("span");bw.style.cssText="display:flex;gap:6px";bw.appendChild(b);bw.appendChild(du);r.appendChild(n);r.appendChild(bw);l.appendChild(r)})}
+var USERS=[],me=null,uMode="reg";
+function hexOf(buf){return Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function bytesOf(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+async function pwh(pw,salt){var k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+ return hexOf(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:bytesOf(salt),iterations:100000},k,256))}
+function updateCmForm(){$("pgf").classList.toggle("hide",!me);$("cmneed").classList.toggle("hide",!!me)}
+function setMe(n){if(isBl(n))n=null;me=n;
+ $("nreg").classList.toggle("hide",!!n);$("nlog").classList.toggle("hide",!!n);$("nme").classList.toggle("hide",!n);$("uout").classList.toggle("hide",!n);$("nme").textContent=n?"👤 "+n:"";
+ updateCmForm();render();if(cur&&!$("pg").classList.contains("hide"))drawCm()}
+function setUMode(m){uMode=m;$("uh").textContent=t(m==="reg"?"reg_h":"login_h");$("usub").textContent=t(m==="reg"?"reg_h":"adm_in");
+$("up2w").classList.toggle("hide",m!=="reg");$("up2").required=m==="reg";
+ $("up").autocomplete=m==="reg"?"new-password":"current-password"}
+function askUser(m){setUMode(m);$("um").textContent="";$("up").value="";$("up2").value="";if(!$("ud").open)$("ud").showModal()}
+$("nreg").onclick=function(){askUser("reg")};$("nlog").onclick=function(){askUser("login")};
+$("uc").onclick=function(){$("ud").close()};
+$("uout").onclick=async function(){try{if(sb)await sb.auth.signOut()}catch(e){}setMe(null);setAdm(false)};
+function mailOf(k){return sha("retro-uzb:"+k).then(function(h){return "u"+h.slice(0,30)+"@"+EMAIL_DOMAIN})}
+async function profOf(id){var r=await sb.from("profiles").select("id,username,username_key,blocked,is_admin").eq("id",id).single();return r.error?null:r.data}
+function addUser(p){USERS=USERS.filter(function(x){return x.id!==p.id});USERS.push({id:p.id,n:p.username,k:p.username_key,b:p.blocked,adm:p.is_admin})}
+$("uf").onsubmit=async function(e){e.preventDefault();var m=$("um");m.textContent="";
+ if(!sb){m.textContent=t("sb_cfg");return}
+ if(!window.crypto||!crypto.subtle){m.textContent=t("adm_https");return}
+ var n=$("un").value.trim(),pw=$("up").value,uk=n.toLowerCase();
+ if(uMode==="reg"){
+  if(!/^[\p{L}\p{N}._-]{3,30}$/u.test(n)){m.textContent=t("u_bad_name");return}
+  if(pw.length<6){m.textContent=t("u_short_pw");return}
+  if(pw!==$("up2").value){m.textContent=t("u_mismatch");return}
+  if(USERS.some(function(u){return u.k===uk})){m.textContent=t("u_exists");return}
+  var r=await sb.auth.signUp({email:await mailOf(uk),password:pw,options:{data:{username:n}}});
+  if(r.error){m.textContent=/registered|already|database error|duplicate/i.test(r.error.message)?t("u_exists"):t("sb_err")+r.error.message;return}
+  if(!r.data.session){m.textContent=t("sb_conf");return}
+  var p=await profOf(r.data.user.id);if(!p){m.textContent=t("sb_err")+"profile";return}
+  addUser(p);setMe(p.username);setAdm(!!p.is_admin);$("ud").close();$("un").value=""}
+ else{
+  var r2=await sb.auth.signInWithPassword({email:await mailOf(uk),password:pw});
+  if(r2.error){m.textContent=t("u_wrong");return}
+  var p2=await profOf(r2.data.user.id);
+  if(!p2){await sb.auth.signOut();m.textContent=t("u_wrong");return}
+  if(p2.blocked){await sb.auth.signOut();m.textContent=t("u_blocked");return}
+  addUser(p2);setMe(p2.username);setAdm(!!p2.is_admin);$("ud").close();$("un").value=""}};
+function drawCm(){var h=$("pgc");h.innerHTML="";var a=CM[cur.id]||[];if(!a.length){var np=document.createElement("p");np.className="mu";np.textContent=t("cm_none");h.appendChild(np)}a.forEach(function(c,ci){if(c&&c.u&&isBl(c.u)&&!adm)return;var p=document.createElement("div");p.className="cm";if(c&&c.u){var au=document.createElement("b");au.textContent=c.u+(isBl(c.u)?" "+t("blk_tag"):"");p.appendChild(au)}var tx=document.createElement("div");tx.style.overflowWrap="anywhere";tx.textContent=typeof c==="string"?c:c.t;p.appendChild(tx);if(c&&c.at){var d=document.createElement("div");d.className="mu";d.textContent=fmt(c.at);p.appendChild(d)}
+  if(adm){var x=document.createElement("button");x.type="button";x.className="btn alt";x.style.cssText="padding:3px 9px;font-size:12px;margin-top:4px";x.textContent=t("del_cm");x.onclick=async function(){if(!confirm(t("del_cm_q")))return;var arr=CM[cur.id]||[];var rr=await sb.from("comments").delete().eq("id",c.cid);if(rr.error){alert(t("sb_err")+rr.error.message);return}arr.splice(ci,1);if(!arr.length)delete CM[cur.id];drawCm();render()};p.appendChild(x);
+   if(c&&c.u){var bb=document.createElement("button");bb.type="button";bb.className="btn alt";bb.style.cssText="padding:3px 9px;font-size:12px;margin:4px 0 0 6px";bb.textContent=t(isBl(c.u)?"unblk":"blk_user");bb.onclick=function(){blockToggle(c.u)};p.appendChild(bb);
+    var du=document.createElement("button");du.type="button";du.className="btn alt";du.style.cssText="padding:3px 9px;font-size:12px;margin:4px 0 0 6px;color:#c0392b";du.textContent=t("del_user");du.onclick=function(){deleteUser(c.u)};p.appendChild(du)}}
+  h.appendChild(p)})}
+$("pgf").onsubmit=async function(e){e.preventDefault();var fm=e.target,tx=fm.elements.c.value.trim();if(!tx||!cur||!me||isBl(me)||!sb)return;
+ var rr=await sb.from("comments").insert({photo_id:cur.id,username:me,body:tx}).select().single();
+ if(rr.error){alert(t("sb_err")+rr.error.message);return}
+ (CM[cur.id]=CM[cur.id]||[]).push({t:rr.data.body,at:Date.parse(rr.data.created_at),u:me,cid:rr.data.id});fm.reset();drawCm();render()};
+$("pgback").onclick=closePage;
+function setPt(c){pt=c;$("pt").textContent=t("pt_set",c[0].toFixed(4),c[1].toFixed(4));
+ if(tmp)tmp.setLatLng(c);else{tmp=L.marker(c,{draggable:true}).addTo(map);tmp.on("dragend",function(){var q=tmp.getLatLng();setPt([q.lat,q.lng])})}}
+function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.onerror=function(){cb("")};im.src=r.result};r.readAsDataURL(file)}
+function startEdit(s){view("add");editId=s.id;var el=$("f").elements;el.t.value=s.t;el.y.value=s.y;el.y2.value=s.y2||"";el.d.value=s.d||"";el.a.value=s.a||"";el.src.value=s.src||"";el.pl.value=s.pl||"";el.dr.value=s.dr||"";editImgs=imgs(s).slice();drawEim();
+ $("ft").textContent=t("edit_photo");$("fb").textContent=t("save_ch");setPt(s.ll);if(map)map.flyTo(s.ll,12)}
+async function upImg(du){var b=await (await fetch(du)).blob(),nm=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg";
+ var r=await sb.storage.from("photos").upload(nm,b,{contentType:"image/jpeg"});if(r.error)throw r.error;
+ return sb.storage.from("photos").getPublicUrl(nm).data.publicUrl}
+$("f").onsubmit=function(e){e.preventDefault();if(!adm||!sb)return;var f=e.target,fd=new FormData(f),files=fd.getAll("i").filter(function(x){return x&&x.size});
+ if(!pt){$("msg").textContent=t("need_pt");return}
+ if(+fd.get("y2")&&+fd.get("y2")<+fd.get("y")){$("msg").textContent=t("y2_bad");return}
+ if(editImgs.length+files.length>10){$("msg").textContent=t("max10");return}
+ $("msg").textContent=t("saving");
+ async function done(list){var base={t:fd.get("t"),y:+fd.get("y"),y2:+fd.get("y2")||0,d:fd.get("d"),a:fd.get("a"),src:fd.get("src"),pl:fd.get("pl"),dr:fd.get("dr"),mod:Date.now(),ll:pt,imgs:list},it,r;
+  if(editId){var ui=U.filter(function(u){return u.id===editId})[0];
+   if(ui){Object.assign(ui,base);r=await sb.from("photos").update({data:ui}).eq("id",editId)}
+   else{E[editId]=Object.assign(E[editId]||{},base);r=await sb.from("photos").upsert({id:editId,kind:"edit",data:E[editId]})}
+   it=all().filter(function(x){return x.id===editId})[0]}
+  else{it=Object.assign({id:"u"+Date.now(),at:Date.now()},base);r=await sb.from("photos").insert({id:it.id,kind:"user",data:it});if(!r.error)U.push(it)}
+  if(r.error)throw r.error;
+  $("msg").textContent="";ySet=0;render();view("list");open(it)}
+ Promise.all(files.map(function(x){return new Promise(function(r){shrink(x,r)})})).then(function(arr){return Promise.all(arr.filter(Boolean).map(upImg))}).then(function(urls){return done(editImgs.concat(urls))}).catch(function(err){$("msg").textContent=t("sb_err")+(err&&err.message||err)})};
+async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function setAdm(v){adm=v;$("nadd").classList.toggle("hide",!v);render();if(cur&&!$("pg").classList.contains("hide")){var cf=all().filter(function(x){return x.id===cur.id})[0];if(cf)showPage(cf)}if(!v)view("list")}
+window.addEventListener("hashchange",route);
+async function loadAll(){if(!sb)return;
+ var q=await Promise.all([sb.from("photos").select("id,kind,data").limit(5000),sb.from("comments").select("id,photo_id,username,body,created_at").order("created_at").limit(10000),sb.from("profiles").select("id,username,username_key,blocked,is_admin").limit(5000)]);
+ if(q[0].error||q[1].error||q[2].error){var w=$("warn");w.classList.remove("hide");w.textContent=t("sb_err")+(q[0].error||q[1].error||q[2].error).message;return}
+ U=[];D=[];E={};CM={};USERS=[];BL=[];
+ q[0].data.forEach(function(r){if(r.kind==="user")U.push(Object.assign({},r.data,{id:r.id}));else if(r.kind==="edit")E[r.id]=r.data;else if(r.kind==="deleted")D.push(r.id)});
+ U.sort(function(a,b){return(a.at||0)-(b.at||0)});
+ q[1].data.forEach(function(c){(CM[c.photo_id]=CM[c.photo_id]||[]).push({t:c.body,at:Date.parse(c.created_at),u:c.username,cid:c.id})});
+ q[2].data.forEach(function(p){addUser(p);if(p.blocked)BL.push(p.username_key)})}
+async function boot(){
+ if(!sb){var w=$("warn");w.classList.remove("hide");w.textContent=t("sb_cfg");render();route();return}
+ await loadAll();
+ try{var ss=(await sb.auth.getSession()).data.session;
+  if(ss){var p=USERS.filter(function(u){return u.id===ss.user.id})[0];
+   if(p&&!p.b){setMe(p.n);setAdm(!!p.adm)}else await sb.auth.signOut()}}catch(e){}
+ render();route()}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sb)loadAll().then(function(){render();if(cur&&!$("pg").classList.contains("hide"))drawCm()})});
+function init(){
+ map=L.map("map");map.fitBounds([[37,56],[45.6,73.2]]);tiles(map);
+ cl=L.markerClusterGroup();map.addLayer(cl);
+ map.on("click",function(e){if(adding)setPt([e.latlng.lat,e.latlng.lng])});
+ render()}
+if(window.L&&L.map)init();else{render();$("map").textContent=t("map_err")}
+function applyLang(){document.documentElement.lang=LG;
+ [].forEach.call(document.querySelectorAll("[data-i]"),function(e){e.textContent=t(e.dataset.i)});
+ [].forEach.call(document.querySelectorAll("[data-ip]"),function(e){e.placeholder=t(e.dataset.ip)});
+ [].forEach.call(document.querySelectorAll("[data-ia]"),function(e){e.setAttribute("aria-label",t(e.dataset.ia))});
+ $("ft").textContent=t(editId?"edit_photo":"new_photo");$("fb").textContent=t(editId?"save_ch":"save");
+ if(pt)$("pt").textContent=t("pt_set",pt[0].toFixed(4),pt[1].toFixed(4));else $("pt").textContent=t("pt_hint");
+ setUMode(uMode);$("nme").textContent=me?"👤 "+me:"";$("eim")&&drawEim();render();if(!$("gal").classList.contains("hide"))renderGal();
+ if(!$("pg").classList.contains("hide")&&cur){var f=all().filter(function(x){return x.id===cur.id})[0];if(f)showPage(f)}}
+setMe(me);$("lang").value=LG;
+$("lang").onchange=function(){LG=this.value;try{localStorage.setItem("uzr-l",LG)}catch(e){}applyLang()};
+applyLang();
+boot();
+</script>
+</body>
+</html>
