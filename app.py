@@ -2,7 +2,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from pathlib import Path
 
-st.set_page_config(page_title="Oʻzbekiston retro suratlari", page_icon="🗺️", layout="wide")
+st.set_page_config(page_title="Tarixiy tasvir – nomi", page_icon="🗺️", layout="wide")
 
 # Streamlit sahifasining ortiqcha bo'sh joylarini olib tashlaymiz
 st.markdown(
